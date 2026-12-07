@@ -1,6 +1,7 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:frontend/core/l10n/generated/app_localizations.dart';
 import 'package:frontend/core/network/problem_details.dart';
+import 'package:frontend/core/theme/app_theme.dart';
 
 /// Translates [ApiException] into child-friendly localized messages.
 ///
@@ -52,4 +53,29 @@ String localizeApiError(
               : l10n.errorGenericMessage),
     ApiErrorKind.server || ApiErrorKind.unknown => l10n.errorGenericMessage,
   };
+}
+
+/// Shows a non-overlapping SnackBar when a background/refresh error occurs
+/// while existing screen data is already displayed.
+void showRefreshErrorSnackBar(
+  BuildContext context,
+  Object error, {
+  VoidCallback? onRetry,
+}) {
+  if (!context.mounted) return;
+  final l10n = AppLocalizations.of(context);
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(localizeApiError(l10n, error)),
+        action: onRetry == null
+            ? null
+            : SnackBarAction(
+                label: l10n.retry,
+                textColor: context.ckColors.flame,
+                onPressed: onRetry,
+              ),
+      ),
+    );
 }

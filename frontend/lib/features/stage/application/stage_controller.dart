@@ -7,6 +7,7 @@ import 'package:frontend/core/di/providers.dart';
 import 'package:frontend/core/utils/dto_bounds.dart';
 import 'package:frontend/features/children/application/children_controller.dart';
 import 'package:frontend/features/map/application/map_controller.dart';
+import 'package:frontend/features/rewards/application/rewards_controller.dart';
 import 'package:frontend/features/stage/data/models/stage_models.dart';
 
 class StageSessionState {
@@ -258,8 +259,9 @@ class StageController
             flames: result.flamesTotal,
             streakDays: result.streakDays,
           );
-      // Refresh map in background so unlocked/completed nodes are current.
+      // Refresh map and rewards in background so unlocked/completed nodes & badges are current.
       ref.read(mapControllerProvider.notifier).loadMap(childId: childId);
+      ref.read(rewardsControllerProvider.notifier).loadRewards(childId: childId);
 
       state = state.copyWith(
         isCompleting: false,

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CodeKids.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3c74b865ba2f80ee9ef6b6aaf2fda44f9788f724")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ca9524d08b60f670bff4dc5b1be6ad03821b22a9")]
 [assembly: System.Reflection.AssemblyProductAttribute("CodeKids.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CodeKids.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

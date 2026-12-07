@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "6Bbtg6x4R8g=",
+  "dgSpecHash": "LAjtCLQ9DOA=",
   "success": true,
-  "projectFilePath": "C:\\Users\\gmii\\Desktop\\CodeKids\\backend\\CodeKids.Api\\CodeKids.Api.csproj",
+  "projectFilePath": "C:\\Users\\gmii\\Desktop\\EXAM_MOBILE_ONS_EMNA_CodeKids\\projet\\backend\\CodeKids.Api\\CodeKids.Api.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\gmii\\.nuget\\packages\\bcrypt.net-next\\4.0.3\\bcrypt.net-next.4.0.3.nupkg.sha512",
     "C:\\Users\\gmii\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",

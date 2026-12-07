@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:frontend/core/l10n/error_localizer.dart';
 import 'package:frontend/core/router/app_router.dart';
 import 'package:frontend/core/theme/app_theme.dart';
 import 'package:frontend/features/children/application/children_controller.dart';
@@ -26,6 +27,19 @@ class MapScreen extends ConsumerWidget {
     );
     final mapState = ref.watch(mapControllerProvider);
     final colors = context.ckColors;
+
+    ref.listen<Object?>(
+      mapControllerProvider.select((s) => s.error),
+      (prev, next) {
+        if (next != null && next != prev && mapState.data != null) {
+          showRefreshErrorSnackBar(
+            context,
+            next,
+            onRetry: () => ref.read(mapControllerProvider.notifier).loadMap(),
+          );
+        }
+      },
+    );
 
     final displayName = mapState.data?.childName ?? child?.name ?? '';
     final flames = mapState.data?.flames ?? child?.flames ?? 0;

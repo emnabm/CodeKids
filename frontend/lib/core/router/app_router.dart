@@ -7,10 +7,12 @@ import 'package:frontend/features/auth/presentation/choose_pin_screen.dart';
 import 'package:frontend/features/auth/presentation/create_account_screen.dart';
 import 'package:frontend/features/auth/presentation/login_screen.dart';
 import 'package:frontend/features/auth/presentation/welcome_screen.dart';
+import 'package:frontend/features/chart/presentation/chart_screen.dart';
 import 'package:frontend/features/children/application/children_controller.dart';
 import 'package:frontend/features/children/presentation/child_selection_screen.dart';
 import 'package:frontend/features/children/presentation/create_child_screen.dart';
 import 'package:frontend/features/map/presentation/map_screen.dart';
+import 'package:frontend/features/profile/presentation/profile_screen.dart';
 import 'package:frontend/features/rewards/presentation/rewards_screen.dart';
 import 'package:frontend/features/stage/presentation/stage_screen.dart';
 import 'package:frontend/shared/widgets/async_state_view.dart';
@@ -158,9 +160,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.chart,
-                builder: (context, state) => const _StepPlaceholderScreen(
-                  title: 'Chart (Step 6)',
-                ),
+                builder: (context, state) => const ChartScreen(),
               ),
             ],
           ),
@@ -168,9 +168,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.profile,
-                builder: (context, state) => const _StepPlaceholderScreen(
-                  title: 'Profile (Step 6)',
-                ),
+                builder: (context, state) => const ProfileScreen(),
               ),
             ],
           ),
@@ -283,25 +281,6 @@ class _MainBottomNavShell extends StatelessWidget {
               )
             : null,
         child: Icon(icon, size: 22),
-      ),
-    );
-  }
-}
-
-class _StepPlaceholderScreen extends StatelessWidget {
-  const _StepPlaceholderScreen({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Text(
-          title,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
       ),
     );
   }

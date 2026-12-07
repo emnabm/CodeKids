@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:frontend/core/badges/badge_mapper.dart';
+import 'package:frontend/core/l10n/error_localizer.dart';
 import 'package:frontend/core/l10n/generated/app_localizations.dart';
 import 'package:frontend/core/theme/app_theme.dart';
 import 'package:frontend/features/rewards/application/rewards_controller.dart';
@@ -20,28 +21,26 @@ class RewardsScreen extends ConsumerWidget {
   ) {
     final l10n = AppLocalizations.of(context);
     final colors = context.ckColors;
-    final dateFmt = DateFormat.yMMMd().add_Hm();
-
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) {
         return DraggableScrollableSheet(
           expand: false,
-          initialChildSize: 0.65,
-          maxChildSize: 0.9,
+          initialChildSize: 0.6,
           minChildSize: 0.4,
+          maxChildSize: 0.9,
           builder: (_, scrollController) {
             return Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
               child: Column(
                 children: [
                   Container(
-                    width: 44,
+                    width: 40,
                     height: 4,
                     decoration: BoxDecoration(
                       color: colors.border,
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -65,7 +64,10 @@ class RewardsScreen extends ConsumerWidget {
                                 const SizedBox(height: 10),
                             itemBuilder: (_, index) {
                               final tx = transactions[index];
-                              final isPositive = tx.amount >= 0;
+                              final positive = tx.amount >= 0;
+                              final formattedDate = DateFormat.yMMMd()
+                                  .add_Hm()
+                                  .format(tx.createdAt.toLocal());
                               return Container(
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
@@ -77,7 +79,7 @@ class RewardsScreen extends ConsumerWidget {
                                   children: [
                                     Icon(
                                       Icons.local_fire_department_rounded,
-                                      color: isPositive
+                                      color: positive
                                           ? colors.flame
                                           : colors.error,
                                     ),
@@ -88,17 +90,15 @@ class RewardsScreen extends ConsumerWidget {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            tx.reason ?? '-',
+                                            tx.reason ?? '',
                                             style: const TextStyle(
+                                              color: Colors.white,
                                               fontWeight: FontWeight.w600,
-                                              fontSize: 15,
                                             ),
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
-                                            dateFmt.format(
-                                              tx.createdAt.toLocal(),
-                                            ),
+                                            formattedDate,
                                             style: TextStyle(
                                               color: colors.mutedText,
                                               fontSize: 12,
@@ -108,15 +108,13 @@ class RewardsScreen extends ConsumerWidget {
                                       ),
                                     ),
                                     Text(
-                                      isPositive
-                                          ? '+${tx.amount}'
-                                          : '${tx.amount}',
+                                      '${positive ? '+' : ''}${tx.amount}',
                                       style: TextStyle(
-                                        color: isPositive
+                                        color: positive
                                             ? colors.success
                                             : colors.error,
                                         fontWeight: FontWeight.w700,
-                                        fontSize: 17,
+                                        fontSize: 16,
                                       ),
                                     ),
                                   ],
@@ -140,6 +138,20 @@ class RewardsScreen extends ConsumerWidget {
     final colors = context.ckColors;
     final state = ref.watch(rewardsControllerProvider);
 
+    ref.listen<Object?>(
+      rewardsControllerProvider.select((s) => s.error),
+      (prev, next) {
+        if (next != null && next != prev && state.data != null) {
+          showRefreshErrorSnackBar(
+            context,
+            next,
+            onRetry: () =>
+                ref.read(rewardsControllerProvider.notifier).loadRewards(),
+          );
+        }
+      },
+    );
+
     return Scaffold(
       body: SpaceBackground(
         child: SafeArea(
@@ -157,7 +169,7 @@ class RewardsScreen extends ConsumerWidget {
                         .loadRewards(),
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(22, 16, 22, 24),
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
                       children: [
                         Text(
                           l10n.myRewardsTitle,
@@ -165,29 +177,31 @@ class RewardsScreen extends ConsumerWidget {
                           style: Theme.of(context)
                               .textTheme
                               .headlineSmall
-                              ?.copyWith(fontSize: 26),
+                              ?.copyWith(fontSize: 24),
                         ),
-                        const SizedBox(height: 20),
-                        _MetricCard(
+                        const SizedBox(height: 18),
+                        // Flames summary card
+                        _StatHeroCard(
                           leading: Icon(
                             Icons.local_fire_department_rounded,
+                            size: 56,
                             color: colors.flame,
-                            size: 58,
                           ),
                           value: '${state.data!.flames}',
-                          valueColor: const Color(0xFFB39DFF),
                           label: l10n.flamesLabel,
+                          valueColor: const Color(0xFF9E8CFF),
                         ),
                         const SizedBox(height: 14),
-                        _MetricCard(
+                        // Streak summary card
+                        _StatHeroCard(
                           leading: Image.asset(
                             'assets/images/calendrier.png',
-                            width: 56,
-                            height: 56,
+                            width: 52,
+                            height: 52,
                           ),
                           value: '${state.data!.streakDays}',
-                          valueColor: const Color(0xFF9F87FF),
                           label: l10n.consecutiveDaysLabel,
+                          valueColor: const Color(0xFF9E8CFF),
                         ),
                         if (state.data!.sevenDayActivity.isNotEmpty) ...[
                           const SizedBox(height: 18),
@@ -200,7 +214,62 @@ class RewardsScreen extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(height: 10),
-                          _SevenDayRow(activity: state.data!.sevenDayActivity),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 14,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.card,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: colors.border),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: state.data!.sevenDayActivity.map((day) {
+                                final label = (day.date ?? '').length >= 10
+                                    ? day.date!.substring(8, 10)
+                                    : '';
+                                return Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: day.isActive
+                                            ? colors.flame
+                                                .withValues(alpha: 0.25)
+                                            : colors.cardElevated,
+                                        border: Border.all(
+                                          color: day.isActive
+                                              ? colors.flame
+                                              : colors.border,
+                                        ),
+                                      ),
+                                      child: Icon(
+                                        Icons.local_fire_department_rounded,
+                                        size: 18,
+                                        color: day.isActive
+                                            ? colors.flame
+                                            : colors.mutedText
+                                                .withValues(alpha: 0.4),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      label,
+                                      style: TextStyle(
+                                        color: colors.mutedText,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }).toList(),
+                            ),
+                          ),
                         ],
                         const SizedBox(height: 20),
                         Text(
@@ -213,7 +282,7 @@ class RewardsScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 12),
                         Container(
-                          padding: const EdgeInsets.all(18),
+                          padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: colors.card,
                             borderRadius: BorderRadius.circular(22),
@@ -226,7 +295,7 @@ class RewardsScreen extends ConsumerWidget {
                                   style: TextStyle(color: colors.mutedText),
                                 )
                               : Wrap(
-                                  spacing: 14,
+                                  spacing: 16,
                                   runSpacing: 12,
                                   alignment: WrapAlignment.center,
                                   children: state.data!.badges.map((badge) {
@@ -238,44 +307,24 @@ class RewardsScreen extends ConsumerWidget {
                                     return Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Container(
-                                          width: 60,
-                                          height: 60,
-                                          padding: const EdgeInsets.all(8),
-                                          decoration: BoxDecoration(
-                                            color: visual.backgroundColor,
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: visual.accentColor,
-                                              width: 2,
-                                            ),
-                                          ),
-                                          child: Image.asset(
-                                            visual.assetPath,
-                                            errorBuilder: (_, _, _) => Icon(
-                                              visual.fallbackIcon,
-                                              color: visual.accentColor,
-                                            ),
+                                        Image.asset(
+                                          visual.assetPath,
+                                          width: 56,
+                                          height: 56,
+                                          errorBuilder: (_, _, _) => Icon(
+                                            visual.fallbackIcon,
+                                            size: 46,
+                                            color: visual.accentColor,
                                           ),
                                         ),
-                                        if (badge.name != null) ...[
-                                          const SizedBox(height: 6),
-                                          ConstrainedBox(
-                                            constraints: const BoxConstraints(
-                                              maxWidth: 80,
-                                            ),
-                                            child: Text(
-                                              badge.name!,
-                                              textAlign: TextAlign.center,
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          badge.name ?? '',
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
                                           ),
-                                        ],
+                                        ),
                                       ],
                                     );
                                   }).toList(),
@@ -299,24 +348,24 @@ class RewardsScreen extends ConsumerWidget {
   }
 }
 
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({
+class _StatHeroCard extends StatelessWidget {
+  const _StatHeroCard({
     required this.leading,
     required this.value,
-    required this.valueColor,
     required this.label,
+    required this.valueColor,
   });
 
   final Widget leading;
   final String value;
-  final Color valueColor;
   final String label;
+  final Color valueColor;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.ckColors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
       decoration: BoxDecoration(
         color: colors.card,
         borderRadius: BorderRadius.circular(22),
@@ -325,7 +374,7 @@ class _MetricCard extends StatelessWidget {
       child: Row(
         children: [
           leading,
-          const SizedBox(width: 20),
+          const SizedBox(width: 24),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -352,70 +401,6 @@ class _MetricCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _SevenDayRow extends StatelessWidget {
-  const _SevenDayRow({required this.activity});
-
-  final List<DayActivityDto> activity;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.ckColors;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-      decoration: BoxDecoration(
-        color: colors.card,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: colors.border),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: activity.map((day) {
-          final parsed =
-              day.date != null ? DateTime.tryParse(day.date!) : null;
-          final dayLabel = parsed != null
-              ? DateFormat.E().format(parsed).substring(0, 1).toUpperCase()
-              : '•';
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: day.isActive
-                      ? colors.flame.withValues(alpha: 0.22)
-                      : colors.cardElevated,
-                  border: Border.all(
-                    color: day.isActive ? colors.flame : colors.border,
-                  ),
-                ),
-                child: Icon(
-                  Icons.local_fire_department_rounded,
-                  size: 18,
-                  color: day.isActive
-                      ? colors.flame
-                      : colors.mutedText.withValues(alpha: 0.35),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                dayLabel,
-                style: TextStyle(
-                  color: day.isActive ? Colors.white : colors.mutedText,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          );
-        }).toList(),
       ),
     );
   }

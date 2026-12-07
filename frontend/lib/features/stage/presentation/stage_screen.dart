@@ -4,7 +4,6 @@ import 'package:frontend/core/l10n/error_localizer.dart';
 import 'package:frontend/core/l10n/generated/app_localizations.dart';
 import 'package:frontend/core/theme/app_theme.dart';
 import 'package:frontend/features/children/application/children_controller.dart';
-import 'package:frontend/features/rewards/application/rewards_controller.dart';
 import 'package:frontend/features/stage/application/stage_controller.dart';
 import 'package:frontend/features/stage/data/models/stage_models.dart';
 import 'package:frontend/features/stage/presentation/widgets/explanation_stage_view.dart';
@@ -57,10 +56,7 @@ class StageScreen extends ConsumerWidget {
       return StageCompleteView(
         stage: session.stage!,
         result: session.completionResult!,
-        onContinue: () {
-          ref.read(rewardsControllerProvider.notifier).loadRewards();
-          context.pop();
-        },
+        onContinue: () => context.pop(),
       );
     }
 

@@ -3211,11 +3211,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\gmii\\Desktop\\CodeKids\\backend\\CodeKids.Api\\CodeKids.Api.csproj",
+      "projectUniqueName": "C:\\Users\\gmii\\Desktop\\EXAM_MOBILE_ONS_EMNA_CodeKids\\projet\\backend\\CodeKids.Api\\CodeKids.Api.csproj",
       "projectName": "CodeKids.Api",
-      "projectPath": "C:\\Users\\gmii\\Desktop\\CodeKids\\backend\\CodeKids.Api\\CodeKids.Api.csproj",
+      "projectPath": "C:\\Users\\gmii\\Desktop\\EXAM_MOBILE_ONS_EMNA_CodeKids\\projet\\backend\\CodeKids.Api\\CodeKids.Api.csproj",
       "packagesPath": "C:\\Users\\gmii\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\gmii\\Desktop\\CodeKids\\backend\\CodeKids.Api\\obj\\",
+      "outputPath": "C:\\Users\\gmii\\Desktop\\EXAM_MOBILE_ONS_EMNA_CodeKids\\projet\\backend\\CodeKids.Api\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
